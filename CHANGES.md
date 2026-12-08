@@ -2,11 +2,15 @@
 
 ## Next
 
-Work will continue to lessen dependence on `http-client` (which is
-unsupported) while making sure to not break anything or lose
-important characteristics like keepAlive and multi threading.
+*
 
-##
+## 3.10.0
+
+* Allow the `hashie` dependency to be v6 [@jcoyne] https://github.com/traject/traject/pull/317
+
+* Reduce string allocations in `Marc21.trim_punctuation` [@jcoyne] https://github.com/traject/traject/pull/321
+
+* Precompute `ToFieldStep`'s list of procs to cut allocations [@jcoyne] https://github.com/traject/traject/pull/322
 
 ## 3.9.1
 
