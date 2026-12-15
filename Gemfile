@@ -4,7 +4,7 @@ source 'https://rubygems.org'
 gemspec
 
 group :development do
-  gem "webmock", "~> 3.4"
+  gem "webmock", "~> 5.1"
 end
 
 group :debug do
