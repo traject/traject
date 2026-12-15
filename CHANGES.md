@@ -1,8 +1,8 @@
 # Changes
 
-## Next
+## 4.0.0
 
-*
+* `Traject::OaiPmhNokogiriReader` now uses the httpx gem instead of http.rb, and traject no longer depends on the `http` gem. [@jrochkind] https://github.com/traject/traject/pull/327
 
 ## 3.10.0
 
