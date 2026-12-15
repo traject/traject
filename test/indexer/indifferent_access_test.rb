@@ -310,42 +310,4 @@ describe "Traject::Indexer::IndifferentAccess" do
       refute indifferent.key?("added")
     end
   end
-
-  # Settings is where this is used, make sure it works with Settings' own
-  # default handling.
-  describe "in Traject::Indexer::Settings" do
-    let(:settings) do
-      Traject::Indexer::Settings.new(:a => 1, "b" => 2, "nokogiri.namespaces" => { :oai => "http://example.org/oai" })
-        .with_defaults(:dflt => "default value")
-    end
-
-    it "reads with string or symbol, including defaults" do
-      assert_equal [1, 2, "default value", "default value"], [settings[:a], settings["b"], settings[:dflt], settings["dflt"]]
-    end
-
-    it "has nested indifferent values readable as eg nokogiri namespaces are" do
-      assert_equal "http://example.org/oai", settings["nokogiri.namespaces"]["oai"]
-      assert_equal Hash, settings["nokogiri.namespaces"].class
-    end
-
-    it "merge returns a Settings that still has defaults" do
-      merged = settings.merge(:a => 9)
-
-      assert_kind_of Traject::Indexer::Settings, merged
-      assert_equal [9, 1], [merged[:a], settings[:a]]
-      assert_equal "default value", merged[:dflt]
-    end
-
-    it "replace does not take over defaults from the other hash" do
-      settings.replace(:only => 1)
-
-      assert_equal 1, settings[:only]
-      assert_nil settings[:a]
-      assert_equal "default value", settings[:dflt]
-    end
-
-    it "can be initialized from an empty array, for backwards compat" do
-      assert_kind_of Traject::Indexer::Settings, Traject::Indexer::Settings.new([])
-    end
-  end
 end

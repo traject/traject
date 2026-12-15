@@ -1,13 +1,13 @@
-require 'hashie'
 require 'concurrent'
+require 'traject/indexer/indifferent_access'
 
 class Traject::Indexer
 
   # A Hash of settings for a Traject::Indexer, which also ends up passed along
   # to other objects Traject::Indexer interacts with.
   #
-  # Enhanced with a few features from Hashie, to make it for
-  # instance string/symbol indifferent
+  # Enhanced with Traject::Indexer::IndifferentAccess, to make it
+  # string/symbol indifferent, and able to be initialized with a hash.
   #
   # method #provide(key, value) is added, to do like settings[key] ||= value,
   # set only if not already set (but unlike ||=, nil or false can count as already set)
@@ -24,12 +24,10 @@ class Traject::Indexer
     # Just a hash with indifferent access and hash initializer, to use for
     # our defaults hash.
     class DefaultsHash < Hash
-      include Hashie::Extensions::MergeInitializer # can init with hash
-      include Hashie::Extensions::IndifferentAccess
+      include Traject::Indexer::IndifferentAccess # also lets it init with hash
     end
 
-    include Hashie::Extensions::MergeInitializer # can init with hash
-    include Hashie::Extensions::IndifferentAccess
+    include Traject::Indexer::IndifferentAccess # also lets it init with hash
 
     def initialize(*args)
       super
