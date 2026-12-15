@@ -115,9 +115,9 @@ auth credentials in `solr.url` using standard URI syntax.
 
 * `log.error_file`: Default nil, if set then all log lines of ERROR and higher will be _additionally_ sent to error file named.
 
-* `log.format`: Formatting string used by Yell logger. https://github.com/rudionrails/yell/wiki/101-formatting-log-messages
+* `log.formatter`: A callable (such as a proc) used to format log lines, with the same signature as a ruby stdlib `Logger` formatter: `proc { |severity, time, progname, msg| ... }` returning a string. Default is `"2020-01-02T03:04:05Z  INFO message"` style. Can only be set in a config file or ruby code, not on the command line. **Note**: the `log.format` setting from earlier traject versions, which used yell format patterns, is no longer supported, and raises an error if set.
 
-* `log.level`:  Log this level and above. Default 'info', set to eg 'debug' to get potentially more logging info, or 'error' to get less. https://github.com/rudionrails/yell/wiki/101-setting-the-log-level
+* `log.level`:  Log this level and above. Default 'info', set to eg 'debug' to get potentially more logging info, or 'error' to get less. Levels are debug, info, warn, error, fatal, unknown. Yell-style levels from earlier traject versions are deprecated: `gt.` and `gte.` levels, like `gte.error`, are temporarily still supported, converted to the equivalent plain level with a deprecation warning; `lt.` and `lte.` levels raise an error.
 
 * `log.batch_size`: If set to a number N (or string representation), will output a progress line to log. (by default as INFO, but see log.batch_size.severity)
 
