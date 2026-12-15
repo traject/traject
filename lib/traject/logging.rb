@@ -18,11 +18,29 @@ module Traject
       "#{time.iso8601} #{severity.rjust(5)} #{msg}\n"
     end
 
+    LEVEL_NAMES = %w{debug info warn error fatal unknown}.freeze
+
+    # Deprecated: convert old yell-style levels "gte.error" => "error", and "gt.error" => "fatal"
+    # (the next level up), with a deprecation warning. Other values are returned unchanged.
+    # (Yell's "lt." and "lte." can't be converted, and will raise from `Logger#level=`.)
+    def self.convert_yell_level(level)
+      return level unless (match = /\A(gt|gte)\.(#{LEVEL_NAMES.join('|')})\z/i.match(level.to_s))
+
+      index = LEVEL_NAMES.index(match[2].downcase) + (match[1].downcase == "gt" ? 1 : 0)
+      converted = LEVEL_NAMES[index] || index # "gt.unknown" is past the last name, so integer: logs nothing
+
+      warn "DEPRECATION WARNING: traject log level #{level.inspect} is deprecated yell-style, use #{converted.inspect}"
+      converted
+    end
+
     # Build a Logger.
     #
     # @param destination [String, IO] "STDERR", "STDOUT", an IO, or a file path (appended to)
-    # @param level [String, Symbol, Integer] anything stdlib `Logger#level=` takes, eg "debug", :warn
+    # @param level [String, Symbol, Integer] anything stdlib `Logger#level=` takes, eg "debug", :warn.
+    #   Deprecated yell-style "gt.fatal" and "gte.error" are converted, with a warning.
     # @param formatter [#call] anything stdlib `Logger#formatter=` takes
+    #
+    # @return [::Logger]
     #
     # @raise [ArgumentError] if level is not recognized
     def self.build_logger(destination, level: "info", formatter: DEFAULT_FORMATTER)
@@ -35,7 +53,7 @@ module Traject
 
       ::Logger.new(io, formatter: formatter).tap do |logger|
         begin
-          logger.level = level
+          logger.level = convert_yell_level(level)
         rescue ArgumentError
           raise ArgumentError, "Unrecognized log level #{level.inspect}. Use one of: debug, info, warn, error, fatal, unknown"
         end

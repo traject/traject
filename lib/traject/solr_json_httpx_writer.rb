@@ -1,4 +1,4 @@
-require 'yell'
+require 'traject/logging'
 
 require 'traject/util'
 require 'traject/qualified_const_get'
@@ -305,7 +305,7 @@ class Traject::SolrJsonHttpxWriter
 
   # Get the logger from the settings, or default to an effectively null logger
   def logger
-    settings["logger"] ||= Yell.new(STDERR, :level => "gt.fatal") # null logger
+    settings["logger"] ||= Traject::Logging.null_logger
   end
 
   # On close, we need to (a) raise any exceptions we might have, (b) send off

@@ -37,7 +37,7 @@ describe "Traject::SolrJsonHttpxWriter" do
   #
   # Later check for strio.string for contents
   def logger_to_strio(strio)
-    # Yell makes this hard, let's do it with an ordinary logger, think
+    # Just use an ordinary logger, think
     # it's okay.
     Logger.new(strio)
   end

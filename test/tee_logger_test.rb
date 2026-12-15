@@ -2,7 +2,6 @@ require 'test_helper'
 
 require 'stringio'
 require 'tempfile'
-require 'traject/tee_logger'
 
 describe Traject::TeeLogger do
   def logger_to(io, level)
