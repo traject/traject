@@ -1,3 +1,3 @@
 module Traject
-  VERSION = "3.10.0"
+  VERSION = "4.0.0.beta"
 end
