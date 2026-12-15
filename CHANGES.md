@@ -5,7 +5,7 @@
 
 * `Traject::OaiPmhNokogiriReader` now uses the httpx gem instead of http.rb, and traject no longer depends on the `http` gem. [@jrochkind] https://github.com/traject/traject/pull/327
 
-* The dependency on the old unmaintained `yell` logger gem is removed, replaced with ruby stdlib `Logger`. `log.error_file` (additionally log errors to a second file) is still supported, now implemented by a new custom `Traject::TeeLogger`. Most other log-related settings, and the default log line format, still work as before. Passing your own `logger` is unaffected.
+* The dependency on the old unmaintained `yell` logger gem is removed, replaced with ruby stdlib `Logger`. `log.error_file` (additionally log errors to a second file) is still supported, now implemented by a new custom `Traject::TeeLogger`. Most other log-related settings, and the default log line format, still work as before. Passing your own `logger` is unaffected. https://github.com/traject/traject/pull/330
 
   **Backwards incompatible**:
 
