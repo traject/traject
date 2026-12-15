@@ -32,7 +32,7 @@
     the equivalent plain level name, with a deprecation warning, and support will be removed in a future release. `gte.error` is just `error`, and `gt.error` is `fatal` (the next level up).
     Use a plain level name instead: `debug`, `info`, `warn`, `error`, `fatal`, or `unknown`. For example, `-s log.level=gt.fatal` becomes `-s log.level=unknown`.
 
-* Remove the `hashie` dependency. `Traject::Indexer::Settings` is still a `Hash` subclass with string/symbol indifferent access, now implemented by our own `Traject::Indexer::IndifferentAccess`. Nested hash values are still made indifferent.
+* Remove the `hashie` dependency. `Traject::Indexer::Settings` is still a `Hash` subclass with string/symbol indifferent access, now implemented by our own `Traject::Indexer::IndifferentAccess`. Nested hash values are still made indifferent. https://github.com/traject/traject/pull/331
 
 ## 3.10.0
 
