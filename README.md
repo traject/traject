@@ -87,12 +87,6 @@ You can also use `store` if you want to force-set: last set wins.
 See, docs page on [Settings](./doc/settings.md) for list
 of all standardized settings.
 
-## Note: New default writer
-
-As of traject 4.0, the default writer is `Traject::SolrJsonHttpxWriter`, which uses the [httpx gem](https://github.com/HoneyryderChuck/httpx) for HTTP. The previous default, now renamed `Traject::SolrJsonHttpClientWriter` (formerly `Traject::SolrJsonWriter`), which uses the [httpclient gem](https://github.com/nahi/httpclient), is still available, but may be removed in a future version.
-
-To keep using the older httpclient-based writer, set configuration `provide "writer_class_name", "Traject::SolrJsonHttpClientWriter"`, or on the command line `-w Traject::SolrJsonHttpClientWriter`.
-
 ## Indexing rules: 'to_field'
 
 There are a few methods that can be used to create indexing rules.  We will touch on the two most commonly used methods here.  More information and technical details are available in [Indexing Rules: Macros and Custom Logic](./doc/indexing_rules.md)
@@ -351,12 +345,13 @@ Traject uses modular 'Writer' classes to take the output hashes from transformat
 
 By default traject uses the [Traject::SolrJsonHttpxWriter](lib/traject/solr_json_httpx_writer.rb) ([rdoc](http://rdoc.info/gems/traject/Traject/SolrJsonHttpxWriter)) to send to Solr for indexing.
 Several other writers are also built-in:
-* [Traject::SolrJsonHttpClientWriter](lib/traject/solr_json_http_client_writer.rb) ([rdoc](http://rdoc.info/gems/traject/Traject/SolrJsonHttpClientWriter)), the older default Solr writer, using httpclient
+
 * [Traject::DebugWriter](lib/traject/debug_writer.rb) ([rdoc](http://rdoc.info/gems/traject/Traject/DebugWriter))
 * [Traject::JsonWriter](lib/traject/json_writer.rb) ([rdoc](http://rdoc.info/gems/traject/Traject/JsonWriter))
 * [Traject::YamlWriter](lib/traject/yaml_writer.rb) ([rdoc](http://rdoc.info/gems/traject/Traject/YamlWriter))
 * [Traject::DelimitedWriter](lib/traject/delimited_writer.rb) ([rdoc](http://rdoc.info/gems/traject/Traject/DelimitedWriter))
 * [Traject::CSVWriter](lib/traject/csv_writer.rb) ([rdoc](http://rdoc.info/gems/traject/Traject/CSVWriter))
+* [Traject::SolrJsonHttpClientWriter](lib/traject/solr_json_http_client_writer.rb) ([rdoc](http://rdoc.info/gems/traject/Traject/SolrJsonHttpClientWriter)), the older default Solr writer from before Traject 4, using the `httpclient` gem. To use, you must add the `httpclient` gem to your Gemfile or system yourself, it's no longer a dependency of traject.
 
 You set which writer is being used in settings (`provide "writer_class_name", "Traject::DebugWriter"`),
 or with the shortcut command line argument  `-w Traject::DebugWriter`.
