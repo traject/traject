@@ -29,7 +29,7 @@ module Traject
       index = LEVEL_NAMES.index(match[2].downcase) + (match[1].downcase == "gt" ? 1 : 0)
       converted = LEVEL_NAMES[index] || index # "gt.unknown" is past the last name, so integer: logs nothing
 
-      warn "DEPRECATION WARNING: traject log level #{level.inspect} is deprecated yell-style, use #{converted.inspect}"
+      warn "DEPRECATION WARNING: traject log level `#{level.inspect}` is deprecated yell-style which will be removed in future traject 5.0, use instead `#{converted.inspect}`"
       converted
     end
 
