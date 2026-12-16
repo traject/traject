@@ -15,7 +15,7 @@ require 'concurrent' # for atomic_fixnum
 #
 # This is the default writer for traject.
 #
-# Uses httpx ruby client (unlike the original Traject::SolrJsonWriter which used httpclient package)
+# Uses httpx ruby client (unlike the original Traject::SolrJsonHttpClientWriter which used httpclient package)
 # https://honeyryderchuck.gitlab.io/httpx/
 # https://honeyryderchuck.gitlab.io/httpx/wiki/home.html
 #
@@ -65,7 +65,7 @@ require 'concurrent' # for atomic_fixnum
 #   raise and abort on a single record that could not be added to Solr.
 #
 # * solr_writer.skippable_exceptions: List of classes that will be rescued internal to
-#   SolrJsonWriter, and handled with max_skipped logic. Defaults to
+#   SolrJsonHttpxWriter, and handled with max_skipped logic. Defaults to
 #   `[HTTPX::TimeoutError, SocketError, Errno::ECONNREFUSED, Traject::SolrJsonHttpxWriter::BadHttpResponse]`
 #
 # * solr_writer.solr_update_args: A _hash_ of query params to send to solr update url.
@@ -79,7 +79,7 @@ require 'concurrent' # for atomic_fixnum
 # * solr_writer.commit_solr_update_args: A hash of query params to send when committing.
 #   Will be used for automatic `close_on_commit`, as well as any manual calls to #commit.
 #   If set, must include {"commit" => "true"} or { "softCommit" => "true" } if you actually
-#   want commits to happen when SolrJsonWriter tries to commit! But can be used to switch to softCommits
+#   want commits to happen when SolrJsonHttpxWriter tries to commit! But can be used to switch to softCommits
 #   (hard commits default), or specify additional params like optimize etc.
 #
 # * solr_writer.http_timeout: Value in seconds, will be set on the httpx connect and request
@@ -91,7 +91,7 @@ require 'concurrent' # for atomic_fixnum
 # * solr_json_writer.httpx_client Set your own httpx session object. Can be used for testing,
 #   or to configure the client with your desired plugins or configuration. If you set your
 #   own, you are reponsible for setting timeouts, auth, etc. INCLUDING persistent connection
-#   plugin you surely want for performance. (The older Traject::SolrJsonWriter's
+#   plugin you surely want for performance. (The older Traject::SolrJsonHttpClientWriter's
 #   `solr_json_writer.http_client` setting, for an HTTPClient instance, is not used by this writer.)
 #
 #

@@ -17,7 +17,7 @@ describe "The writer on Traject::Indexer" do
 
     let(:indexer) { Traject::Indexer.new(
         "solr.url"     => "http://example.com",
-        "writer_class" => 'Traject::SolrJsonWriter',
+        "writer_class" => 'Traject::SolrJsonHttpClientWriter',
         "writer"       => writer
     ) }
 

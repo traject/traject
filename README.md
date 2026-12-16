@@ -89,9 +89,9 @@ of all standardized settings.
 
 ## Note: New default writer
 
-As of traject 4.0, the default writer is `Traject::SolrJsonHttpxWriter`, which uses the [httpx gem](https://github.com/HoneyryderChuck/httpx) for HTTP. The previous default, `Traject::SolrJsonWriter`, which uses the [httpclient gem](https://github.com/nahi/httpclient), is still available, but may be removed in a future version.
+As of traject 4.0, the default writer is `Traject::SolrJsonHttpxWriter`, which uses the [httpx gem](https://github.com/HoneyryderChuck/httpx) for HTTP. The previous default, now renamed `Traject::SolrJsonHttpClientWriter` (formerly `Traject::SolrJsonWriter`), which uses the [httpclient gem](https://github.com/nahi/httpclient), is still available, but may be removed in a future version.
 
-To keep using the older httpclient-based writer, set configuration `provide "writer_class_name", "Traject::SolrJsonWriter"`, or on the command line `-w Traject::SolrJsonWriter`.
+To keep using the older httpclient-based writer, set configuration `provide "writer_class_name", "Traject::SolrJsonHttpClientWriter"`, or on the command line `-w Traject::SolrJsonHttpClientWriter`.
 
 ## Indexing rules: 'to_field'
 
@@ -351,7 +351,7 @@ Traject uses modular 'Writer' classes to take the output hashes from transformat
 
 By default traject uses the [Traject::SolrJsonHttpxWriter](lib/traject/solr_json_httpx_writer.rb) ([rdoc](http://rdoc.info/gems/traject/Traject/SolrJsonHttpxWriter)) to send to Solr for indexing.
 Several other writers are also built-in:
-* [Traject::SolrJsonWriter](lib/traject/solr_json_writer.rb) ([rdoc](http://rdoc.info/gems/traject/Traject/SolrJsonWriter)), the older default Solr writer, using httpclient
+* [Traject::SolrJsonHttpClientWriter](lib/traject/solr_json_http_client_writer.rb) ([rdoc](http://rdoc.info/gems/traject/Traject/SolrJsonHttpClientWriter)), the older default Solr writer, using httpclient
 * [Traject::DebugWriter](lib/traject/debug_writer.rb) ([rdoc](http://rdoc.info/gems/traject/Traject/DebugWriter))
 * [Traject::JsonWriter](lib/traject/json_writer.rb) ([rdoc](http://rdoc.info/gems/traject/Traject/JsonWriter))
 * [Traject::YamlWriter](lib/traject/yaml_writer.rb) ([rdoc](http://rdoc.info/gems/traject/Traject/YamlWriter))
