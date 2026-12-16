@@ -156,6 +156,18 @@ describe "Traject::SolrJsonHttpxWriter" do
     assert_requested(:post, "#{TEST_SOLR_URL}/update/json")
   end
 
+  it "uses httpx client from solr_json_writer.httpx_client setting" do
+    stub_request(:post, "#{TEST_SOLR_URL}/update/json").to_return(status: 200)
+
+    custom_client = HTTPX.with(headers: { "x-custom-client" => "yes" })
+    writer = create_writer("solr_json_writer.httpx_client" => custom_client)
+    writer.put context_with({"id" => "one"})
+    writer.close
+
+    assert_requested(:post, "#{TEST_SOLR_URL}/update/json",
+      headers: { "x-custom-client" => "yes" })
+  end
+
   # We check the header on an actual (mocked) request, rather than looking at
   # the httpx client's configured options -- httpx 1.7 moved basic auth out of
   # the client's default headers and into an option only applied at request time.

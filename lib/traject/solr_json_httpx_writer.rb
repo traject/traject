@@ -13,7 +13,9 @@ require 'concurrent' # for atomic_fixnum
 
 # Write to Solr using the JSON interface
 #
-# Uses httpx ruby client (unlike the original version which used httpclient package)
+# This is the default writer for traject.
+#
+# Uses httpx ruby client (unlike the original Traject::SolrJsonWriter which used httpclient package)
 # https://honeyryderchuck.gitlab.io/httpx/
 # https://honeyryderchuck.gitlab.io/httpx/wiki/home.html
 #
@@ -64,7 +66,7 @@ require 'concurrent' # for atomic_fixnum
 #
 # * solr_writer.skippable_exceptions: List of classes that will be rescued internal to
 #   SolrJsonWriter, and handled with max_skipped logic. Defaults to
-#   `[HTTPX::TimeoutError, SocketError, Errno::ECONNREFUSED, Traject::SolrJsonWriter::BadHttpResponse]`
+#   `[HTTPX::TimeoutError, SocketError, Errno::ECONNREFUSED, Traject::SolrJsonHttpxWriter::BadHttpResponse]`
 #
 # * solr_writer.solr_update_args: A _hash_ of query params to send to solr update url.
 #   Will be sent with every update request. Eg `{ softCommit: true }` or `{ commitWithin: 1000 }`.
@@ -86,10 +88,11 @@ require 'concurrent' # for atomic_fixnum
 # * solr_writer.commit_timeout: If commit_on_close, how long to wait for Solr before
 #   giving up as a timeout (http client receive_timeout). Default 10 minutes. Solr can be slow at commits. Overrides solr_writer.timeout
 #
-# * solr_json_writer.http_client Set your own httpx session object. Can be used for testing,
+# * solr_json_writer.httpx_client Set your own httpx session object. Can be used for testing,
 #   or to configure the client with your desired plugins or configuration. If you set your
 #   own, you are reponsible for setting timeouts, auth, etc. INCLUDING persistent connection
-#   plugin you surely want for performance.
+#   plugin you surely want for performance. (The older Traject::SolrJsonWriter's
+#   `solr_json_writer.http_client` setting, for an HTTPClient instance, is not used by this writer.)
 #
 #
 class Traject::SolrJsonHttpxWriter
@@ -122,8 +125,8 @@ class Traject::SolrJsonHttpxWriter
     # Note httpx is totally thread-safe so it's okay we're using the client obj
     # in multiple threads in parallel.
     # https://honeyryderchuck.gitlab.io/httpx/wiki/Connection-Pools
-    @http_client = if @settings["solr_json_writer.http_client"]
-      @settings["solr_json_writer.http_client"]
+    @http_client = if @settings["solr_json_writer.httpx_client"]
+      @settings["solr_json_writer.httpx_client"]
     else
       # Persistent connections prob important for performance
       # https://honeyryderchuck.gitlab.io/httpx/wiki/Persistent

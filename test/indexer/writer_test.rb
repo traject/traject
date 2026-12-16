@@ -4,14 +4,10 @@ require 'traject/yaml_writer'
 describe "The writer on Traject::Indexer" do
   let(:indexer) { Traject::Indexer.new("solr.url" => "http://localhost.com") }
 
-  # TODO: fix default writer test
-  # Fails in the absence of a configured
-  # network interface.
   describe "default writer from index" do
-    it "has a default" do
-      # assert_instance_of Traject::SolrJsonWriter, indexer.writer
-      # assert_equal Traject::SolrJsonWriter, indexer.writer_class
-     skip "Fails in the absence of a configured network interface."
+    it "defaults to SolrJsonHttpxWriter" do
+      assert_equal "Traject::SolrJsonHttpxWriter", indexer.settings["writer_class_name"]
+      assert_equal Traject::SolrJsonHttpxWriter, indexer.writer_class
     end
   end
 

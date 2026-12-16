@@ -74,7 +74,7 @@ settings do
   # various others...
   provide "solr_writer.commit_on_close", "true"
 
-  # The default writer is the Traject::SolrJsonWriter. In the default MARC mode,
+  # The default writer is the Traject::SolrJsonHttpxWriter. In the default MARC mode,
   # the default reader in MARC mode is MarcReader (using ruby-marc).
   # In XML mode, it is the NokogiriReader.
 end
@@ -87,11 +87,11 @@ You can also use `store` if you want to force-set: last set wins.
 See, docs page on [Settings](./doc/settings.md) for list
 of all standardized settings.
 
-## Note: New writer coming
+## Note: New default writer
 
-The default writer, `Traject::SolrJsonWriter` uses the [http gem](https://github.com/httprb/http) for HTTP.  We will be in the future switching to use [httpx](https://github.com/HoneyryderChuck/httpx) for the default writer.
+As of traject 4.0, the default writer is `Traject::SolrJsonHttpxWriter`, which uses the [httpx gem](https://github.com/HoneyryderChuck/httpx) for HTTP. The previous default, `Traject::SolrJsonWriter`, which uses the [httpclient gem](https://github.com/nahi/httpclient), is still available, but may be removed in a future version.
 
-To opt into the new httpx-based writer now, either set the shell ENV variable `TRAJECT_DEFAULT_WRITER=SolrJsonHttpxWriter`, or set configuration `provide "writer_class_name", "Traject::SolrJsonHttpxWriter"`
+To keep using the older httpclient-based writer, set configuration `provide "writer_class_name", "Traject::SolrJsonWriter"`, or on the command line `-w Traject::SolrJsonWriter`.
 
 ## Indexing rules: 'to_field'
 
@@ -349,8 +349,9 @@ end
 
 Traject uses modular 'Writer' classes to take the output hashes from transformation and send them somewhere or do something useful with them.
 
-By default traject uses the [Traject::SolrJsonWriter](lib/traject/solr_json_writer.rb) ([rdoc](http://rdoc.info/gems/traject/Traject/SolrJsonWriter)) to send to Solr for indexing.
+By default traject uses the [Traject::SolrJsonHttpxWriter](lib/traject/solr_json_httpx_writer.rb) ([rdoc](http://rdoc.info/gems/traject/Traject/SolrJsonHttpxWriter)) to send to Solr for indexing.
 Several other writers are also built-in:
+* [Traject::SolrJsonWriter](lib/traject/solr_json_writer.rb) ([rdoc](http://rdoc.info/gems/traject/Traject/SolrJsonWriter)), the older default Solr writer, using httpclient
 * [Traject::DebugWriter](lib/traject/debug_writer.rb) ([rdoc](http://rdoc.info/gems/traject/Traject/DebugWriter))
 * [Traject::JsonWriter](lib/traject/json_writer.rb) ([rdoc](http://rdoc.info/gems/traject/Traject/JsonWriter))
 * [Traject::YamlWriter](lib/traject/yaml_writer.rb) ([rdoc](http://rdoc.info/gems/traject/Traject/YamlWriter))
