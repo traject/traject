@@ -31,7 +31,7 @@
     the equivalent plain level name, with a deprecation warning, and support will be removed in a future release. `gte.error` is just `error`, and `gt.error` is `fatal` (the next level up).
     Use a plain level name instead: `debug`, `info`, `warn`, `error`, `fatal`, or `unknown`. For example, `-s log.level=gt.fatal` becomes `-s log.level=unknown`.
 
-* New default writer: `Traject::SolrJsonHttpxWriter` (using the httpx gem). Traject no longer includes `httpclient` in it's dependencyes.
+* New default writer: `Traject::SolrJsonHttpxWriter` (using the httpx gem). Traject no longer includes `httpclient` in it's dependencies. https://github.com/traject/traject/pull/333
 
   * Need to use the old default gem?  Previouslly called `SolrJsonWriter`, it's now called
 `Traject::SolrJsonHttpClientWriter` (file `traject/solr_json_http_client_writer`). To use it, you must add `gem "httpclient", "~> 2.5"` to your `Gemfile` (or to your system if not using Bundler), and then set `provide "writer_class_name", "Traject::SolrJsonHttpClientWriter"` (or command line `-w Traject::SolrJsonHttpClientWriter`).
