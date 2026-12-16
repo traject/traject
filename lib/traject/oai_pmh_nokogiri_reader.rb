@@ -1,5 +1,5 @@
 require 'uri'
-require 'http'
+require 'httpx'
 
 module Traject
   # Reads an OAI feed via HTTP and feeds it directly to a traject pipeline. You don't HAVE to use
@@ -13,13 +13,12 @@ module Traject
   # ## Settings
   #
   # * oai_pmh.start_url: Required, eg "http://example.com/oai?verb=ListRecords&metadataPrefix=oai_dc"
-  # * oai_pmh.timeout: (default 10) timeout for http.rb in seconds
-  # * oai_pmh.try_gzip: (default true). Ask server for gzip response if available
+  # * oai_pmh.timeout: (default 10) timeout in seconds, used for both httpx connect_timeout
+  #   and request_timeout. https://honeyryderchuck.gitlab.io/httpx/wiki/Timeouts
+  # * oai_pmh.try_gzip: (default true). Ask server for gzip (or deflate) response if available
   # * oai_pmh.http_persistent: (default true). Use persistent HTTP connections.
   #
-  # ## JRUBY NOTES:
-  #  * Does not work with jruby 9.2 until http.rb does: https://github.com/httprb/http/issues/475
-  #  * JRuby version def reads whole http response into memory before parsing; MRI version might do this too, but might not?
+  # Each OAI-PMH response page is read entirely into memory before being parsed.
   #
   # ## TO DO
   #
@@ -107,30 +106,22 @@ module Traject
 
     private
 
-    # re-use an http-client for subsequent requests, to get http.rb's persistent connection re-use
-    # Note this means this is NOT thread safe, which is fine for now, but we'd have to do something
-    # different if we tried to multi-thread reading multiple files or something.
+    # re-use an httpx session for subsequent requests, to get persistent connection re-use.
     #
-    # @returns [HTTP::Client] from http.rb gem
+    # @returns [HTTPX::Session]
     def http_client
       @http_client ||= begin
-        client = nil
+        client = HTTPX.with(timeout: { connect_timeout: timeout, request_timeout: timeout })
 
-        if HTTP::VERSION.split(".").first.to_i > 3
-          client = HTTP.timeout(timeout)
-        else
-          # timeout setting on http.rb 3.x are a bit of a mess.
-          # https://github.com/httprb/http/issues/488
-          client = HTTP.timeout(:global, write: timeout / 3, connect: timeout / 3, read: timeout / 3)
-        end
-
-        if settings["oai_pmh.try_gzip"]
-          client = client.use(:auto_inflate).headers("accept-encoding" => "gzip;q=1.0, identity;q=0.5")
+        # httpx by default asks for gzip/deflate and decodes the response transparently
+        # https://honeyryderchuck.gitlab.io/httpx/wiki/Compression
+        unless settings["oai_pmh.try_gzip"]
+          client = client.with(headers: { "accept-encoding" => "identity" })
         end
 
         if settings["oai_pmh.http_persistent"]
-          parsed_uri = URI.parse(start_url)
-          client = client.persistent("#{parsed_uri.scheme}://#{parsed_uri.host}")
+          # https://honeyryderchuck.gitlab.io/httpx/wiki/Persistent
+          client = client.plugin(:persistent)
         end
 
         client
@@ -140,20 +131,13 @@ module Traject
     def read_and_parse_response(url)
       http_response = http_client.get(url)
 
-      #File.write("our_oai/#{Time.now.to_i}.xml", body)
-
-      # Not sure why JRuby Nokogiri requires us to call #to_s on it first;
-      # not sure if this has perf implications. In either case, not sure
-      # if we are reading a separate copy of response into memory, or if Noko
-      # consumes it streaming. Trying to explicitly stream it to nokogiri, using
-      # http.rb#readpartial, just gave us a big headache.
-      noko_source_arg = if Traject::Util.is_jruby?
-        http_response.body.to_s
-      else
-        http_response.body
+      # httpx returns an HTTPX::ErrorResponse instead of raising on connection errors
+      # and timeouts; raise its error, as http.rb would have.
+      if http_response.is_a?(HTTPX::ErrorResponse)
+        raise http_response.error
       end
 
-      reader = Traject::NokogiriReader.new(noko_source_arg, settings)
+      reader = Traject::NokogiriReader.new(http_response.body.to_s, settings)
 
       reader.each { |d| yield d }
 

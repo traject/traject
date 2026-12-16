@@ -3,7 +3,11 @@ require 'minitest/autorun'
 require 'minitest/spec'
 
 require 'webmock/minitest'
+require "httpx"
 require "httpx/adapters/webmock"
+# webmock/minitest already called WebMock.enable!, before the httpx adapter was registered,
+# so enable again to turn on the httpx adapter too.
+WebMock.enable!
 
 require 'traject'
 require 'marc'
