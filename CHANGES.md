@@ -2,7 +2,6 @@
 
 ## 4.0.0
 
-
 * `Traject::OaiPmhNokogiriReader` now uses the httpx gem instead of http.rb, and traject no longer depends on the `http` gem. [@jrochkind] https://github.com/traject/traject/pull/327
 
 * The dependency on the old unmaintained `yell` logger gem is removed, replaced with ruby stdlib `Logger`. `log.error_file` (additionally log errors to a second file) is still supported, now implemented by a new custom `Traject::TeeLogger`. Most other log-related settings, and the default log line format, still work as before. Passing your own `logger` is unaffected. https://github.com/traject/traject/pull/330
@@ -32,9 +31,10 @@
     the equivalent plain level name, with a deprecation warning, and support will be removed in a future release. `gte.error` is just `error`, and `gt.error` is `fatal` (the next level up).
     Use a plain level name instead: `debug`, `info`, `warn`, `error`, `fatal`, or `unknown`. For example, `-s log.level=gt.fatal` becomes `-s log.level=unknown`.
 
-* `Traject::SolrJsonHttpxWriter` (using the httpx gem) is now the default writer, instead of `Traject::SolrJsonWriter` (using httpclient).
+* New default writer: `Traject::SolrJsonHttpxWriter` (using the httpx gem). Traject no longer includes `httpclient` in it's dependencyes.
 
-  **Backwards incompatible**: The old `Traject::SolrJsonWriter` is renamed to `Traject::SolrJsonHttpClientWriter` (file `traject/solr_json_http_client_writer`); the old name no longer exists. To keep using the old writer, set `provide "writer_class_name", "Traject::SolrJsonHttpClientWriter"` (or command line `-w Traject::SolrJsonHttpClientWriter`). The `TRAJECT_DEFAULT_WRITER` shell ENV variable, previously used to opt into the httpx writer, is no longer supported. If you were setting `solr_json_writer.http_client` to your own `HTTPClient` instance, note the new writer ignores that setting; it takes an httpx session in new setting `solr_json_writer.httpx_client` instead. `solr_json_writer.use_packaged_certs` is not supported by the new writer.
+  * Need to use the old default gem?  Previouslly called `SolrJsonWriter`, it's now called
+`Traject::SolrJsonHttpClientWriter` (file `traject/solr_json_http_client_writer`). To use it, you must add `gem "httpclient", "~> 2.5"` to your `Gemfile` (or to your system if not using Bundler), and then set `provide "writer_class_name", "Traject::SolrJsonHttpClientWriter"` (or command line `-w Traject::SolrJsonHttpClientWriter`).
 
 * Remove the `hashie` dependency. `Traject::Indexer::Settings` is still a `Hash` subclass with string/symbol indifferent access, now implemented by our own `Traject::Indexer::IndifferentAccess`. Nested hash values are still made indifferent. https://github.com/traject/traject/pull/331
 

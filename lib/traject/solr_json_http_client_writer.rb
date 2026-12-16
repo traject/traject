@@ -5,13 +5,16 @@ require 'traject/qualified_const_get'
 require 'traject/thread_pool'
 
 require 'json'
-require 'httpclient'
 
 require 'uri'
 require 'thread'     # for Mutex/Queue
 require 'concurrent' # for atomic_fixnum
 
 # Write to Solr using the JSON interface; only works for Solr >= 3.2
+#
+# Uses the httpclient gem, which is NOT a dependency of traject: to use this writer,
+# add `gem "httpclient", "~> 2.5"` to your Gemfile. The default writer,
+# Traject::SolrJsonHttpxWriter, uses httpx instead, and does not need httpclient.
 #
 # This should work under both MRI and JRuby, with JRuby getting much
 # better performance due to the threading model.
@@ -103,7 +106,25 @@ class Traject::SolrJsonHttpClientWriter
   # A queue to hold documents before sending to solr
   attr_reader :batched_queue
 
+  # httpclient is an optional dependency of traject, only needed for this writer,
+  # so we only load it when the writer is actually instantiated. Your app needs to
+  # add it to its Gemfile (or otherwise make it available) to use this writer.
+  # https://bibwild.wordpress.com/2015/09/09/optional-gem-dependencies/
+  def self.load_httpclient!
+    begin
+      gem "httpclient", "~> 2.5"
+    rescue Gem::LoadError => e
+      raise LoadError, "Traject::SolrJsonHttpClientWriter requires the httpclient gem, which traject " \
+        "does not include as a dependency. To use it, add `gem \"httpclient\", \"~> 2.5\"` to your Gemfile " \
+        "(or otherwise install it). " \
+        "(#{e.class}: #{e.message})"
+    end
+    require 'httpclient'
+  end
+
   def initialize(argSettings)
+    self.class.load_httpclient!
+
     @settings = Traject::Indexer::Settings.new(argSettings)
 
 
