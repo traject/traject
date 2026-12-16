@@ -2,7 +2,36 @@
 
 ## 4.0.0
 
+
 * `Traject::OaiPmhNokogiriReader` now uses the httpx gem instead of http.rb, and traject no longer depends on the `http` gem. [@jrochkind] https://github.com/traject/traject/pull/327
+
+* The dependency on the old unmaintained `yell` logger gem is removed, replaced with ruby stdlib `Logger`. `log.error_file` (additionally log errors to a second file) is still supported, now implemented by a new custom `Traject::TeeLogger`. Most other log-related settings, and the default log line format, still work as before. Passing your own `logger` is unaffected. https://github.com/traject/traject/pull/330
+
+  **Backwards incompatible**:
+
+  * A logger created from settings will be a stdlib `Logger`, or  `Traject::TeeLogger` when log.error_file is set, not a `Yell::Logger`. The undocumented `Indexer#logger_format` method is removed.
+
+  * The `log.format` setting (yell patterns) is removed, and raises an error if set. Instead, set `log.formatter`
+    to a callable with the signature of a stdlib `Logger` formatter, in ruby config file
+    (it can't be set from the command line). Or set your own `logger`. For example, to replace
+    `-s log.format="%d %5L %m"` (which was the default format):
+
+    ```ruby
+    settings do
+      provide "log.formatter", proc { |severity, time, progname, msg|
+        "#{time.iso8601} #{severity.rjust(5)} #{msg}\n"
+      }
+    end
+    ```
+
+  * Yell-style `log.level` values `lt.` and `lte.` have no equivalent, and raise an error. (`gt.` and `gte.` are deprecated, but still work, see below.)
+
+  **Deprecated**:
+
+  * Yell-style `log.level` values `gt.` and `gte.`, like `gt.fatal` or `gte.error`, are temporarily still supported: they are converted to
+    the equivalent plain level name, with a deprecation warning, and support will be removed in a future release. `gte.error` is just `error`, and `gt.error` is `fatal` (the next level up).
+    Use a plain level name instead: `debug`, `info`, `warn`, `error`, `fatal`, or `unknown`. For example, `-s log.level=gt.fatal` becomes `-s log.level=unknown`.
+
 
 ## 3.10.0
 
