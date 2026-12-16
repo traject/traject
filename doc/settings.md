@@ -77,7 +77,7 @@ settings are applied first of all. It's recommended you use `provide`.
 
 * `writer`: An object that implements the Traject Writer interface. If set, takes precedence over `writer_class_name`.
 
-* `writer_class_name`: a Traject Writer class, used by indexer to send processed dictionaries off. Will be used if no explicit `writer` setting or `#writer=` is set. Default Traject::SolrJsonWriter, other writers for debugging or writing to files are also available. See Traject::Indexer for more info. Command line shortcut `-w`
+* `writer_class_name`: a Traject Writer class, used by indexer to send processed dictionaries off. Will be used if no explicit `writer` setting or `#writer=` is set. Default Traject::SolrJsonHttpxWriter, other writers for debugging or writing to files are also available. See Traject::Indexer for more info. Command line shortcut `-w`
 * `output_file`: Output file to write to for operations that write to files: For instance the `marcout` command, or Writer classes that write to files, like Traject::JsonWriter. Has an shortcut `-o` on command line.
 
 ### Writing to solr
@@ -88,7 +88,7 @@ settings are applied first of all. It's recommended you use `provide`.
 
 * `solr.version`: Set to eg "1.4.0", "4.3.0"; currently un-used, but in the future will control some default settings, and/or sanity check and warn you if you're doing something that might not work with that version of solr. Set now for help in the future.
 
-* `solr_writer.batch_size`: size of batches that SolrJsonWriter will send docs to Solr in. Default 100. Set to nil, 0, or 1, and SolrJsonWriter will do one http transaction per document, no batching.
+* `solr_writer.batch_size`: size of batches that the solr writer will send docs to Solr in. Default 100. Set to nil, 0, or 1, and the solr writer will do one http transaction per document, no batching.
 
 * `solr_writer.commit_on_close`: default false, set to true to have the solr writer send an explicit commit message to Solr after indexing.
 

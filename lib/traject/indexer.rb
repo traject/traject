@@ -70,10 +70,9 @@ require 'traject/indexer/marc_indexer'
 #  4) Optionally implements a #skipped_record_count method, returning int count of records
 #     that were skipped due to errors (and presumably logged)
 #
-#  Traject packages one solr writer: traject/solr_json_writer, which sends
-#  in json format and works under both ruby and  jruby, but only with solr version
-#  >= 3.2. To index to an older solr installation, you'll need to use jruby and
-#  install the gem traject-solrj_writer, which uses the solrj .jar underneath.
+#  Traject's default writer is traject/solr_json_httpx_writer (Traject::SolrJsonHttpxWriter),
+#  which sends to solr in json format using the httpx gem, and works under both ruby and jruby,
+#  but only with solr version >= 3.2.
 #
 #  You can set alternate writers by setting a Class object directly
 #  with the #writer_class method, or by the 'writer_class_name' Setting,
@@ -284,7 +283,7 @@ class Traject::Indexer
   def self.default_settings
     @default_settings ||= {
         # Writer defaults
-        "writer_class_name"       => ENV['TRAJECT_DEFAULT_WRITER'] == 'SolrJsonHttpxWriter' ? "Traject::SolrJsonHttpxWriter" : "Traject::SolrJsonWriter",
+        "writer_class_name"       => "Traject::SolrJsonHttpxWriter",
         "solr_writer.batch_size"  => 100,
         "solr_writer.thread_pool" => 1,
 

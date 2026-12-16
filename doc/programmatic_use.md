@@ -194,7 +194,7 @@ $traject_indexer = Traject::Indexer.new(
   "solr_writer.thread_pool" => 0, # writing to solr is done inline, no threads
 
   "solr.url" => "http://whatever",
-  "writer_class" => "SolrJsonWriter",
+  "writer_class_name" => "Traject::SolrJsonHttpxWriter", # the default, could leave out
   "solr_writer.batch_size" => 1, #send to solr for each record, no batching
 ) do
   load_config_file("whatever/config.rb")
@@ -209,9 +209,9 @@ $traject_indexer << source_record
 
 If you'd like the indexing operation to be 'async' from wherever you are calling it (say, a model save), you may want to use your own concurrency/async logic (say a Concurrent::Future, or an ActiveJob) to execute the `$traject_indexer << source_record` -- no problem. We above disable concurrency inside of Traject so you can do whatever you want at your application layer instead.
 
-Note that the SolrJsonWriter will _not_ issue `commit` commands to Solr -- your Solr autoCommit configuration is likely sufficient, but if you need a feature where SolrJsonWriter sends commits, let us know.
+Note that the solr writer will _not_ issue `commit` commands to Solr by default -- your Solr autoCommit configuration is likely sufficient, but see the `solr_writer.commit_on_close` and `solr_writer.solr_update_args` settings if you need commits.
 
-The above example will do a separate HTTP POST to Solr for every record, which may not be ideal performance-wise. (On the plus side, it should re-use persistent HTTP connections if your Solr server supports that, so making your Solr server support that could be of benefit). You may want to do something more complicated that batches things somehow -- you can possibly do that with various settings/patterns of use for SolrJsonWriter (see for instance SolrJsonWriter#flush), or perhaps you want to use `map_record` or `process_with` as primitives to build whatever you want on top:
+The above example will do a separate HTTP POST to Solr for every record, which may not be ideal performance-wise. (On the plus side, it should re-use persistent HTTP connections if your Solr server supports that, so making your Solr server support that could be of benefit). You may want to do something more complicated that batches things somehow -- you can possibly do that with various settings/patterns of use for SolrJsonHttpxWriter (see for instance SolrJsonHttpxWriter#flush), or perhaps you want to use `map_record` or `process_with` as primitives to build whatever you want on top:
 
 
 ```ruby
