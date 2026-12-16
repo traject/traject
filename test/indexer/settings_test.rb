@@ -121,6 +121,67 @@ describe "Traject::Indexer#settings" do
     assert_equal "new", settings["c"]
   end
 
+  describe "defaults" do
+    let(:settings) do
+      Traject::Indexer::Settings.new(:a => "a").with_defaults(:dflt => "default value", "other" => "other default")
+    end
+
+    it "reads defaults with string or symbol, whichever they were defined with" do
+      assert_equal ["default value", "default value"], [settings[:dflt], settings["dflt"]]
+      assert_equal ["other default", "other default"], [settings[:other], settings["other"]]
+    end
+
+    it "includes defaults in keys" do
+      assert_equal ["a", "dflt", "other"], settings.keys.sort
+    end
+
+    it "merge returns a Settings that still has defaults, without changing the receiver" do
+      merged = settings.merge(:a => "merged", :b => "new")
+
+      assert_kind_of Traject::Indexer::Settings, merged
+      assert_equal ["merged", "new", "default value"], [merged[:a], merged[:b], merged[:dflt]]
+      assert_equal "a", settings[:a]
+      refute settings.key?(:b)
+    end
+
+    it "replace keeps its own defaults, and doesn't take on the other hash's" do
+      other = Traject::Indexer::Settings.new(:b => "b").with_defaults(:other_default => "from other")
+      settings.replace(other)
+
+      assert_equal "b", settings[:b]
+      assert_nil settings[:a]
+      assert_equal "default value", settings[:dflt]
+      assert_nil settings[:other_default]
+    end
+  end
+
+  it "can be initialized from an empty array, for backwards compat" do
+    assert_kind_of Traject::Indexer::Settings, Traject::Indexer::Settings.new([])
+  end
+
+  describe "nested hash values" do
+    # as nokogiri.namespaces is used
+    let(:settings) do
+      Traject::Indexer::Settings.new("nokogiri.namespaces" => { :oai => "http://example.org/oai" })
+    end
+
+    it "can be read with string or symbol keys" do
+      assert_equal "http://example.org/oai", settings["nokogiri.namespaces"]["oai"]
+      assert_equal "http://example.org/oai", settings[:"nokogiri.namespaces"][:oai]
+    end
+
+    it "are plain Hash class, which nokogiri requires of its namespaces argument" do
+      assert_equal Hash, settings["nokogiri.namespaces"].class
+    end
+
+    it "are still indifferent when merged" do
+      merged = settings["nokogiri.namespaces"].merge("xsi" => "http://example.org/xsi", :other => "http://example.org/other")
+
+      assert_equal "http://example.org/other", merged["other"]
+      assert_equal "http://example.org/xsi", merged[:xsi]
+    end
+  end
+
   describe "inspect" do
     it "keeps keys ending in 'password' out of inspect" do
       settings = Traject::Indexer::Settings.new("a" => "a",

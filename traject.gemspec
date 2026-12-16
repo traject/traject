@@ -26,7 +26,6 @@ Gem::Specification.new do |spec|
   spec.add_dependency "logger" # stdlib, but no longer a default gem in newer rubies
   spec.add_dependency "marc", "~> 1.0"
 
-  spec.add_dependency "hashie", ">= 3.1", "< 7" # used for Indexer#settings
   spec.add_dependency "slop", "~> 4.0" # command line parsing
   spec.add_dependency "dot-properties", ">= 0.1.1" # reading java style .properties
   spec.add_dependency "httpclient", "~> 2.5"
