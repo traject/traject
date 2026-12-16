@@ -1,6 +1,6 @@
 require 'test_helper'
 require 'httpclient'
-require 'traject/solr_json_writer'
+require 'traject/solr_json_http_client_writer'
 require 'thread'
 require 'json'
 require 'stringio'
@@ -9,7 +9,7 @@ require 'logger'
 
 # Some basic tests, using a mocked HTTPClient so we can see what it did --
 # these tests do not run against a real solr server at present.
-describe "Traject::SolrJsonWriter" do
+describe "Traject::SolrJsonHttpClientWriter" do
 
 
   #######
@@ -83,7 +83,7 @@ describe "Traject::SolrJsonWriter" do
       }.merge!(settings)
     @fake_http_client = settings["solr_json_writer.http_client"]
 
-    writer = Traject::SolrJsonWriter.new(settings)
+    writer = Traject::SolrJsonHttpClientWriter.new(settings)
 
     return writer
   end
@@ -125,7 +125,7 @@ describe "Traject::SolrJsonWriter" do
   end
 
   it "adds more than a batch in batches" do
-    (Traject::SolrJsonWriter::DEFAULT_BATCH_SIZE + 1).times do |i|
+    (Traject::SolrJsonHttpClientWriter::DEFAULT_BATCH_SIZE + 1).times do |i|
       doc = {"id" => "doc_#{i}", "key" => "value"}
       @writer.put context_with(doc)
     end
@@ -135,7 +135,7 @@ describe "Traject::SolrJsonWriter" do
 
     assert_length 2, post_args, "Makes two posts to Solr for two batches"
 
-    assert_length Traject::SolrJsonWriter::DEFAULT_BATCH_SIZE, JSON.parse(post_args[0][1]), "first batch posted with batch size docs"
+    assert_length Traject::SolrJsonHttpClientWriter::DEFAULT_BATCH_SIZE, JSON.parse(post_args[0][1]), "first batch posted with batch size docs"
     assert_length 1, JSON.parse(post_args[1][1]), "second batch posted with last remaining doc"
   end
 
@@ -172,7 +172,7 @@ describe "Traject::SolrJsonWriter" do
         }
       }.to_json
 
-    error = assert_raises(Traject::SolrJsonWriter::MaxSkippedRecordsExceeded) {
+    error = assert_raises(Traject::SolrJsonHttpClientWriter::MaxSkippedRecordsExceeded) {
       @writer.put context_with({"id" => "doc_1", "key" => "value"})
       @writer.close
     }
@@ -194,7 +194,7 @@ describe "Traject::SolrJsonWriter" do
 
   it "defaults to not setting basic authentication" do
     settings = { "solr.url" => "http://example.com/solr/foo" }
-    writer = Traject::SolrJsonWriter.new(settings)
+    writer = Traject::SolrJsonHttpClientWriter.new(settings)
     auth = writer.instance_variable_get("@http_client")
       .www_auth.basic_auth.instance_variable_get("@auth")
     assert(auth.empty?)
@@ -211,7 +211,7 @@ describe "Traject::SolrJsonWriter" do
 
       # testing with some internal implementation of HTTPClient sorry
 
-      writer = Traject::SolrJsonWriter.new(settings)
+      writer = Traject::SolrJsonHttpClientWriter.new(settings)
 
       auth = writer.instance_variable_get("@http_client")
         .www_auth.basic_auth.instance_variable_get("@auth")
@@ -226,7 +226,7 @@ describe "Traject::SolrJsonWriter" do
 
       # testing with some internal implementation of HTTPClient sorry
 
-      writer = Traject::SolrJsonWriter.new(settings)
+      writer = Traject::SolrJsonHttpClientWriter.new(settings)
       auth = writer.instance_variable_get("@http_client")
         .www_auth.basic_auth.instance_variable_get("@auth")
       assert(!auth.empty?)
@@ -241,7 +241,7 @@ describe "Traject::SolrJsonWriter" do
       }
 
 
-      writer = Traject::SolrJsonWriter.new(settings)
+      writer = Traject::SolrJsonHttpClientWriter.new(settings)
 
       refute_includes string_io.string, "secret_username:secret_password"
       assert_includes string_io.string, "(with HTTP basic auth)"
@@ -417,7 +417,7 @@ describe "Traject::SolrJsonWriter" do
       def @fake_http_client.post(*args)
         raise ArgumentError.new('bad stuff')
       end
-       _e = assert_raises(Traject::SolrJsonWriter::MaxSkippedRecordsExceeded) do
+       _e = assert_raises(Traject::SolrJsonHttpClientWriter::MaxSkippedRecordsExceeded) do
         @writer.put context_with("id" => "doc_1", "key" => "value")
         @writer.close
       end

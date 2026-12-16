@@ -59,8 +59,8 @@ require 'concurrent' # for atomic_fixnum
 #   raise and abort on a single record that could not be added to Solr.
 #
 # * solr_writer.skippable_exceptions: List of classes that will be rescued internal to
-#   SolrJsonWriter, and handled with max_skipped logic. Defaults to
-#   `[HTTPClient::TimeoutError, SocketError, Errno::ECONNREFUSED, Traject::SolrJsonWriter::BadHttpResponse]`
+#   SolrJsonHttpClientWriter, and handled with max_skipped logic. Defaults to
+#   `[HTTPClient::TimeoutError, SocketError, Errno::ECONNREFUSED, Traject::SolrJsonHttpClientWriter::BadHttpResponse]`
 #
 # * solr_writer.solr_update_args: A _hash_ of query params to send to solr update url.
 #   Will be sent with every update request. Eg `{ softCommit: true }` or `{ commitWithin: 1000 }`.
@@ -73,7 +73,7 @@ require 'concurrent' # for atomic_fixnum
 # * solr_writer.commit_solr_update_args: A hash of query params to send when committing.
 #   Will be used for automatic `close_on_commit`, as well as any manual calls to #commit.
 #   If set, must include {"commit" => "true"} or { "softCommit" => "true" } if you actually
-#   want commits to happen when SolrJsonWriter tries to commit! But can be used to switch to softCommits
+#   want commits to happen when SolrJsonHttpClientWriter tries to commit! But can be used to switch to softCommits
 #   (hard commits default), or specify additional params like optimize etc.
 #
 # * solr_writer.http_timeout: Value in seconds, will be set on the httpclient as connect/receive/send
@@ -89,7 +89,7 @@ require 'concurrent' # for atomic_fixnum
 # * solr_json_writer.use_packaged_certs: unlikely to be needed, set to true for legacy
 #   behavior, to use packaged HTTPClient gem ssl certs. https://github.com/nahi/httpclient/issues/445
 #
-class Traject::SolrJsonWriter
+class Traject::SolrJsonHttpClientWriter
   include Traject::QualifiedConstGet
 
   URI_REGEXP = URI::Parser.new.make_regexp.freeze
@@ -469,6 +469,6 @@ class Traject::SolrJsonWriter
   private
 
   def skippable_exceptions
-    @skippable_exceptions ||= (settings["solr_writer.skippable_exceptions"] || [HTTPClient::TimeoutError, SocketError, Errno::ECONNREFUSED, Traject::SolrJsonWriter::BadHttpResponse])
+    @skippable_exceptions ||= (settings["solr_writer.skippable_exceptions"] || [HTTPClient::TimeoutError, SocketError, Errno::ECONNREFUSED, Traject::SolrJsonHttpClientWriter::BadHttpResponse])
   end
 end

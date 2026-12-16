@@ -10,7 +10,7 @@ require 'traject/indexer/step'
 
 require 'traject/marc_reader'
 require 'traject/json_writer'
-require 'traject/solr_json_writer'
+require 'traject/solr_json_http_client_writer'
 require 'traject/solr_json_httpx_writer'
 require 'traject/debug_writer'
 require 'traject/array_writer'
