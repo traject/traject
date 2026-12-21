@@ -1,4 +1,5 @@
-require 'yell'
+require 'traject/logging'
+require 'traject/tee_logger'
 
 require 'traject/qualified_const_get'
 require 'traject/thread_pool'
@@ -368,18 +369,6 @@ class Traject::Indexer
   attr_writer :logger
 
 
-  def logger_format
-    format = settings["log.format"] || "%d %5L %m"
-    format = case format
-               when "false" then
-                 false
-               when "" then
-                 nil
-               else
-                 format
-             end
-  end
-
   # Create logger according to settings
   def create_logger
     if settings["logger"]
@@ -387,33 +376,26 @@ class Traject::Indexer
       return settings["logger"]
     end
 
-    logger_level  = settings["log.level"] || "info"
-
-    # log everything to STDERR or specified logfile
-    logger        = Yell::Logger.new(:null)
-    logger.format = logger_format
-    logger.level  = logger_level
-
-    logger_destination = settings["log.file"] || "STDERR"
-    # We intentionally repeat the logger_level
-    # on the adapter, so it will stay there if overall level
-    # is changed.
-    case logger_destination
-      when "STDERR"
-        logger.adapter :stderr, level: logger_level, format: logger_format
-      when "STDOUT"
-        logger.adapter :stdout, level: logger_level, format: logger_format
-      else
-        logger.adapter :file, logger_destination, level: logger_level, format: logger_format
+    if settings["log.format"]
+      raise ArgumentError, "The `log.format` setting is no longer supported, as traject no longer uses the yell gem. " +
+        "Remove it, set `log.formatter` to a callable taking (severity, time, progname, msg) like a stdlib Logger formatter, " +
+        "or set your own `logger`."
     end
 
+    logger_level = settings["log.level"] || "info"
+    formatter    = settings["log.formatter"] || Traject::Logging::DEFAULT_FORMATTER
+
+    # log everything to STDERR or specified logfile
+    loggers = [
+      Traject::Logging.build_logger(settings["log.file"] || "STDERR", level: logger_level, formatter: formatter)
+    ]
 
     # ADDITIONALLY log error and higher to....
     if settings["log.error_file"]
-      logger.adapter :file, settings["log.error_file"], :level => 'gte.error'
+      loggers << Traject::Logging.build_logger(settings["log.error_file"], level: :error, formatter: formatter)
     end
 
-    return logger
+    loggers.length == 1 ? loggers.first : Traject::TeeLogger.new(*loggers)
   end
 
 

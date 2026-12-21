@@ -207,33 +207,36 @@ steps in the batch process.
 The error lines will be in the main log file, and also duplicated in the error
 log file.
 
-### Completely customizable logging with yell
+### Completely customizable logging
 
-Traject uses the [yell](https://github.com/rudionrails/yell) gem for logging.
-You can configure the logger directly to implement whatever crazy logging rules you might
-want, so long as yell supports them. But yell is pretty flexible.
+You can configure the logger directly to implement
+whatever logging rules you want, by setting the Indexer's `logger` to any `Logger`-compatible
+object (such as `Rails.logger`, or a logger from another logging gem).
 
 Recall that traject config files are just ruby, executed in the context
-of a Traject::Indexer. You can set the Indexer's `logger` to a yell logger
-object you configure yourself however you like:
+of a Traject::Indexer.
 
 ~~~ruby
   # inside a traject configuration file
 
-  self.logger = Yell.new do |l|
-    l.level = 'gte.info' # will only pass :info and above to the adapters
-
-    l.adapter :datefile, 'production.log', level: 'lte.warn' # anything lower or equal to :warn
-    l.adapter :datefile, 'error.log', level: 'gte.error' # anything greater or equal to :error
+  self.logger = Logger.new("production.log", "daily").tap do |l|
+    l.level = Logger::INFO
   end
 ~~~
 
-**note** it's important to use to use `self.logger =`, or due to
-ruby idiosyncracies you'll just be setting a local variable, not the Indexer's
-logger attribute. 
+`Traject::TeeLogger` is available to send different log levels to different
+places or broadcast to multiple log locations.  This is what traject uses for
+`log.error_file` for instance:
 
-See [yell](https://github.com/rudionrails/yell)  docs for more, you can
-do whatever you can make yell, just write ruby.
+~~~ruby
+  all_log = Logger.new("production.log")
+  error_log = Logger.new("error.log").tap { |l| l.level = Logger::ERROR }
+
+  self.logger = Traject::TeeLogger.new(all_log, error_log)
+~~~
+
+**note** it's important to set custom logger with `self.logger =`, just
+`logger=` will just be setting a local variable due to ruby language rules.
 
 ### Bundler
 

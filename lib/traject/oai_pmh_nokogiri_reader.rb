@@ -101,7 +101,7 @@ module Traject
     end
 
     def logger
-      @logger ||= (@settings[:logger] || Yell.new(STDERR, :level => "gt.fatal")) # null logger)
+      @logger ||= (@settings[:logger] || Traject::Logging.null_logger)
     end
 
     private
