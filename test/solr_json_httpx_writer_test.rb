@@ -439,6 +439,19 @@ describe "Traject::SolrJsonHttpxWriter" do
       refute session_held_by_thread?(session)
     end
 
+    it "releases all sessions on close after a commit" do
+      stub_request(:get, "#{TEST_SOLR_URL}/update/json?commit=true").to_return(status: 200)
+      store_size = -> { Thread.current.thread_variable_get(:httpx_persistent_selector_store)&.size.to_i }
+      original_size = store_size.call
+
+      writer = create_writer("solr_writer.thread_pool" => 0, "solr_writer.commit_on_close" => "true")
+      writer.commit
+      writer.close
+
+      assert_requested(:get, "#{TEST_SOLR_URL}/update/json?commit=true", times: 2)
+      assert_operator store_size.call, :<=, original_size
+    end
+
     it "does not close a passed in client" do
       session = HTTPX.plugin(:persistent)
       writer = create_writer("solr_json_writer.httpx_client" => session, "solr_writer.thread_pool" => 0, "solr_writer.batch_size" => 1)

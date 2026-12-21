@@ -395,8 +395,9 @@ class Traject::SolrJsonHttpxWriter
     query_params ||= @commit_solr_update_args || {"commit" => "true"}
     logger.info "#{self.class.name} sending commit to solr at url #{@solr_update_url}..."
 
-    resp = @http_client.with(timeout: { request_timeout: settings["commit_timeout"] || (10 * 60).to_i }).
-      get(solr_update_url_with_query(query_params))
+    # Not `@http_client.with`, that makes a new session, which would never be closed
+    resp = @http_client.get(solr_update_url_with_query(query_params),
+      timeout: { request_timeout: settings["commit_timeout"] || (10 * 60).to_i })
     unless resp.status == 200
       raise RuntimeError.new("Could not commit to Solr: #{resp.status} #{resp.body}")
     end
