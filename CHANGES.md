@@ -2,7 +2,6 @@
 
 ## 4.0.0
 
-
 * `Traject::OaiPmhNokogiriReader` now uses the httpx gem instead of http.rb, and traject no longer depends on the `http` gem. [@jrochkind] https://github.com/traject/traject/pull/327
 
 * The dependency on the old unmaintained `yell` logger gem is removed, replaced with ruby stdlib `Logger`. `log.error_file` (additionally log errors to a second file) is still supported, now implemented by a new custom `Traject::TeeLogger`. Most other log-related settings, and the default log line format, still work as before. Passing your own `logger` is unaffected. https://github.com/traject/traject/pull/330
@@ -31,6 +30,11 @@
   * Yell-style `log.level` values `gt.` and `gte.`, like `gt.fatal` or `gte.error`, are temporarily still supported: they are converted to
     the equivalent plain level name, with a deprecation warning, and support will be removed in a future release. `gte.error` is just `error`, and `gt.error` is `fatal` (the next level up).
     Use a plain level name instead: `debug`, `info`, `warn`, `error`, `fatal`, or `unknown`. For example, `-s log.level=gt.fatal` becomes `-s log.level=unknown`.
+
+* New default writer: `Traject::SolrJsonHttpxWriter` (using the httpx gem). Traject no longer includes `httpclient` in it's dependencies. https://github.com/traject/traject/pull/333
+
+  * Need to use the old default gem?  Previouslly called `SolrJsonWriter`, it's now called
+`Traject::SolrJsonHttpClientWriter` (file `traject/solr_json_http_client_writer`). To use it, you must add `gem "httpclient", "~> 2.5"` to your `Gemfile` (or to your system if not using Bundler), and then set `provide "writer_class_name", "Traject::SolrJsonHttpClientWriter"` (or command line `-w Traject::SolrJsonHttpClientWriter`).
 
 * Remove the `hashie` dependency. `Traject::Indexer::Settings` is still a `Hash` subclass with string/symbol indifferent access, now implemented by our own `Traject::Indexer::IndifferentAccess`. Nested hash values are still made indifferent. https://github.com/traject/traject/pull/331
 
