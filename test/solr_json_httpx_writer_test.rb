@@ -407,6 +407,93 @@ describe "Traject::SolrJsonHttpxWriter" do
     end
   end
 
+  describe "closing http client" do
+    # httpx keeps persistent sessions in a store on each thread that used them, until closed
+    def session_held_by_thread?(session)
+      store = Thread.current.thread_variable_get(:httpx_persistent_selector_store)
+      !!store&.key?(session)
+    end
+
+    before do
+      stub_request(:post, "#{TEST_SOLR_URL}/update/json").to_return(status: 200)
+    end
+
+    it "releases session on close" do
+      writer = create_writer("solr_writer.thread_pool" => 0, "solr_writer.batch_size" => 1)
+      session = writer.instance_variable_get(:@http_client)
+
+      writer.put context_with({"id" => "one"})
+      assert session_held_by_thread?(session)
+
+      writer.close
+      refute session_held_by_thread?(session)
+    end
+
+    it "releases session on close even when close raises" do
+      stub_request(:get, "#{TEST_SOLR_URL}/update/json?commit=true").to_return(status: 500)
+      writer = create_writer("solr_writer.thread_pool" => 0, "solr_writer.batch_size" => 1, "solr_writer.commit_on_close" => "true")
+      session = writer.instance_variable_get(:@http_client)
+
+      writer.put context_with({"id" => "one"})
+      assert_raises(RuntimeError) { writer.close }
+      refute session_held_by_thread?(session)
+    end
+
+    it "releases all sessions on close after a commit" do
+      stub_request(:get, "#{TEST_SOLR_URL}/update/json?commit=true").to_return(status: 200)
+      store_size = -> { Thread.current.thread_variable_get(:httpx_persistent_selector_store)&.size.to_i }
+      original_size = store_size.call
+
+      writer = create_writer("solr_writer.thread_pool" => 0, "solr_writer.commit_on_close" => "true")
+      writer.commit
+      writer.close
+
+      assert_requested(:get, "#{TEST_SOLR_URL}/update/json?commit=true", times: 2)
+      assert_operator store_size.call, :<=, original_size
+    end
+
+    it "does not close a passed in client" do
+      session = HTTPX.plugin(:persistent)
+      writer = create_writer("solr_json_writer.httpx_client" => session, "solr_writer.thread_pool" => 0, "solr_writer.batch_size" => 1)
+
+      writer.put context_with({"id" => "one"})
+      writer.close
+      assert session_held_by_thread?(session)
+    ensure
+      session.close
+    end
+
+    it "can still be used after close" do
+      writer = create_writer("solr_writer.thread_pool" => 0)
+      writer.close
+      writer.delete("one")
+
+      assert_requested(:post, "#{TEST_SOLR_URL}/update/json", body: JSON.generate({"delete" => "one"}))
+    end
+
+    it "releases sessions of GC'd writers that were never closed" do
+      store_size = -> { Thread.current.thread_variable_get(:httpx_persistent_selector_store)&.size.to_i }
+      original_size = store_size.call
+
+      # different stack frame, so local vars don't keep writers from being GC'd
+      create_unclosed = lambda do
+        20.times do
+          create_writer("solr_writer.thread_pool" => 0, "solr_writer.batch_size" => 1).put(context_with({"id" => "one"}))
+        end
+      end
+      create_unclosed.call
+
+      # GC is not guaranteed to get every one, just make sure it's getting most.
+      50.times do
+        # GC.start does nothing on jruby
+        Traject::Util.is_jruby? ? java.lang.System.gc : GC.start
+        break if store_size.call <= original_size + 5
+        sleep 0.02
+      end
+      assert_operator store_size.call, :<=, original_size + 5
+    end
+  end
+
   describe "#delete" do
     it "deletes" do
       stub_request(:post, "#{TEST_SOLR_URL}/update/json")
