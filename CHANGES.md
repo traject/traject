@@ -2,18 +2,18 @@
 
 ## 4.0.0
 
+Despite some backwards incompatibility, is expected to be drop-in replacement with
+nothing breaking for most users.
+
 * `Traject::OaiPmhNokogiriReader` now uses the httpx gem instead of http.rb, and traject no longer depends on the `http` gem. [@jrochkind] https://github.com/traject/traject/pull/327
 
-* The dependency on the old unmaintained `yell` logger gem is removed, replaced with ruby stdlib `Logger`. `log.error_file` (additionally log errors to a second file) is still supported, now implemented by a new custom `Traject::TeeLogger`. Most other log-related settings, and the default log line format, still work as before. Passing your own `logger` is unaffected. https://github.com/traject/traject/pull/330
+* The dependency on the old unmaintained `yell` logger gem has been removed, replaced with ruby stdlib `Logger`. The `log.error_file` setting (to additionally log errors to a second file) is still supported, now implemented behind the scenes by a new custom `Traject::TeeLogger`. Most other log-related settings, and the default log line format, still work as before. Passing in your own `logger` should be unaffected. https://github.com/traject/traject/pull/330
 
   **Backwards incompatible**:
 
-  * A logger created from settings will be a stdlib `Logger`, or  `Traject::TeeLogger` when log.error_file is set, not a `Yell::Logger`. The undocumented `Indexer#logger_format` method is removed.
+  * A logger created from settings will be a stdlib `Logger` (or  `Traject::TeeLogger` when log.error_file is set) -- no longer a `Yell::Logger`.
 
-  * The `log.format` setting (yell patterns) is removed, and raises an error if set. Instead, set `log.formatter`
-    to a callable with the signature of a stdlib `Logger` formatter, in ruby config file
-    (it can't be set from the command line). Or set your own `logger`. For example, to replace
-    `-s log.format="%d %5L %m"` (which was the default format):
+  * The `log.format` setting (previously taking yell patterns) is removed, and raises an error if set. Instead, set `log.formatter` to a callable with the signature of a stdlib `Logger` formatter, in ruby config file (it can't be set from the command line). Or set your own `logger`. For example, to replace `-s log.format="%d %5L %m"` (which was the default format):
 
     ```ruby
     settings do
@@ -33,10 +33,9 @@
 
 * New default writer: `Traject::SolrJsonHttpxWriter` (using the httpx gem). Traject no longer includes `httpclient` in it's dependencies. https://github.com/traject/traject/pull/333
 
-  * Need to use the old default gem?  Previouslly called `SolrJsonWriter`, it's now called
-`Traject::SolrJsonHttpClientWriter` (file `traject/solr_json_http_client_writer`). To use it, you must add `gem "httpclient", "~> 2.5"` to your `Gemfile` (or to your system if not using Bundler), and then set `provide "writer_class_name", "Traject::SolrJsonHttpClientWriter"` (or command line `-w Traject::SolrJsonHttpClientWriter`).
+  * Do you need to use the old default writer from traject 3.x and earlier?  Previouslly called `SolrJsonWriter`, it's still available as `Traject::SolrJsonHttpClientWriter` (file `traject/solr_json_http_client_writer`). To use it, you must add `gem "httpclient", "~> 2.5"` to your `Gemfile` (or to your system if not using Bundler), and then set `provide "writer_class_name", "Traject::SolrJsonHttpClientWriter"` (or command line `-w Traject::SolrJsonHttpClientWriter`).
 
-* Remove the `hashie` dependency. `Traject::Indexer::Settings` is still a `Hash` subclass with string/symbol indifferent access, now implemented by our own `Traject::Indexer::IndifferentAccess`. Nested hash values are still made indifferent. https://github.com/traject/traject/pull/331
+* Removed the `hashie` dependency. `Traject::Indexer::Settings` is still a `Hash` subclass with string/symbol indifferent access, now implemented by our own `Traject::Indexer::IndifferentAccess`. Nested hash values are still made indifferent. https://github.com/traject/traject/pull/331
 
 ## 3.10.0
 
