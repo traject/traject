@@ -84,6 +84,9 @@ module Traject
       end
 
       logger.info("#{self.class.name}: fetched #{pages_fetched} pages; last resumptionToken found: #{last_resumption_token.inspect}")
+    ensure
+      # httpx persistent sessions are never GC'd, and leak open sockets, unless closed
+      @http_client.close if @http_client
     end
 
     def resumption_url(resumption_token)
