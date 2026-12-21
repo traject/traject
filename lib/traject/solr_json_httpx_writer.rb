@@ -128,11 +128,7 @@ class Traject::SolrJsonHttpxWriter
     @http_client = if @settings["solr_json_writer.httpx_client"]
       @settings["solr_json_writer.httpx_client"]
     else
-      # Persistent connections prob important for performance
-      # https://honeyryderchuck.gitlab.io/httpx/wiki/Persistent
-      #
-      # Our local defined-below error-raising plugins
-      client = HTTPX.plugin(:persistent).plugin(HttpxRaiseErrorPlugin)
+      client = self.class.http_session_class.new
 
       if @settings["solr_writer.http_timeout"]
         # https://honeyryderchuck.gitlab.io/httpx/wiki/Timeouts
@@ -141,7 +137,7 @@ class Traject::SolrJsonHttpxWriter
 
       if basic_auth_user || basic_auth_password
         # https://honeyryderchuck.gitlab.io/httpx/wiki/Auth
-        client = client.plugin(:basic_auth).basic_auth(basic_auth_user, basic_auth_password)
+        client = client.basic_auth(basic_auth_user, basic_auth_password)
       end
 
       # httpx persistent sessions are never GC'd, and leak open sockets, unless closed. We do that
@@ -193,6 +189,19 @@ class Traject::SolrJsonHttpxWriter
     rescue ThreadError
       # can't start threads when process is exiting, but then there's no need to clean up
     end
+  end
+
+  # HTTPX.plugin creates new anonymous classes on every call, so we call it only once, and each
+  # writer makes its own instance of the class. Lazy instead of a constant so WebMock can work,
+  # it needs to be enabled before this is created.
+  #
+  # @return [Class] HTTPX::Session sub-class with plugins we need
+  def self.http_session_class # :nodoc:
+    # Persistent connections prob important for performance
+    # https://honeyryderchuck.gitlab.io/httpx/wiki/Persistent
+    #
+    # basic_auth does nothing unless we give it credentials.
+    @http_session_class ||= HTTPX.plugin(:persistent).plugin(:basic_auth).plugin(HttpxRaiseErrorPlugin).class
   end
 
   # Add a single context to the queue, ready to be sent to solr
