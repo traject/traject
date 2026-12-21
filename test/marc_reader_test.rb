@@ -22,7 +22,7 @@ describe "Traject::MarcReader" do
       lines = file.readlines
       lines[0] = "<collection>\n"
       file_without_namespace = StringIO.new(lines.join)
-      settings = Traject::Indexer::Settings.new("marc_source.type" => "xml", "marc_reader.ignore_namespace" => true)
+      settings = Traject::Indexer::Settings.new("marc_source.type" => "xml", "marc_reader.ignore_xml_namespace" => true)
       reader = Traject::MarcReader.new(file_without_namespace, settings)
     
       array = reader.to_a

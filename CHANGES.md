@@ -37,6 +37,8 @@ nothing breaking for most users.
 
 * Removed the `hashie` dependency. `Traject::Indexer::Settings` is still a `Hash` subclass with string/symbol indifferent access, now implemented by our own `Traject::Indexer::IndifferentAccess`. Nested hash values are still made indifferent. https://github.com/traject/traject/pull/331
 
+* add marc_reader.ignore_xml_namespace setting [@niquerio] https://github.com/traject/traject/pull/336
+
 ## 3.10.0
 
 * Allow the `hashie` dependency to be v6 [@jcoyne] https://github.com/traject/traject/pull/317

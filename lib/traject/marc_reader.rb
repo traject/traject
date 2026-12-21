@@ -72,7 +72,7 @@ class Traject::MarcReader
         when "xml"
           args = {}
           args[:parser] = settings["marc_reader.xml_parser"] || @@best_xml_parser
-          args[:ignore_namespace] = settings["marc_reader.ignore_namespace"] || false
+          args[:ignore_namespace] = settings["marc_reader.ignore_xml_namespace"] || false
           MARC::XMLReader.new(input_stream, args)
         when 'json'
           Traject::NDJReader.new(self.input_stream, settings)
