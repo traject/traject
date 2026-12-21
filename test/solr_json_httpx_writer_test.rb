@@ -494,6 +494,28 @@ describe "Traject::SolrJsonHttpxWriter" do
     end
   end
 
+  describe "http client creation" do
+    def http_client(writer)
+      writer.instance_variable_get(:@http_client)
+    end
+
+    it "re-uses class, but does not share settings or connections" do
+      plain = http_client(create_writer)
+      custom = http_client(create_writer("solr_writer.http_timeout" => 7, "solr_writer.basic_auth_user" => "u", "solr_writer.basic_auth_password" => "p"))
+      later = http_client(create_writer)
+
+      assert_same plain.class, custom.class
+      refute_same plain, later
+      refute_same plain.instance_variable_get(:@pool), later.instance_variable_get(:@pool)
+
+      assert_equal 7, custom.instance_variable_get(:@options).timeout[:request_timeout]
+      [plain, later].each do |client|
+        refute_equal 7, client.instance_variable_get(:@options).timeout[:request_timeout]
+        assert_nil client.instance_variable_get(:@options).auth_header_value
+      end
+    end
+  end
+
   describe "#delete" do
     it "deletes" do
       stub_request(:post, "#{TEST_SOLR_URL}/update/json")
