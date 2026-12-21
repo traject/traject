@@ -6,15 +6,29 @@ require 'marc'
 
 describe "Traject::MarcReader" do
 
+  describe "MARC xml" do 
+    it "reads XML" do
+      file = File.new(support_file_path "test_data.utf8.marc.xml")
+      settings = Traject::Indexer::Settings.new("marc_source.type" => "xml")
+      reader = Traject::MarcReader.new(file, settings)
 
-  it "reads XML" do
-    file = File.new(support_file_path "test_data.utf8.marc.xml")
-    settings = Traject::Indexer::Settings.new("marc_source.type" => "xml")
-    reader = Traject::MarcReader.new(file, settings)
+      array = reader.to_a
 
-    array = reader.to_a
+      assert_equal 30, array.length
+    end
 
-    assert_equal 30, array.length
+    it "can read XML without a namespace" do
+      file = File.new(support_file_path("test_data.utf8.marc.xml"))
+      lines = file.readlines
+      lines[0] = "<collection>\n"
+      file_without_namespace = StringIO.new(lines.join)
+      settings = Traject::Indexer::Settings.new("marc_source.type" => "xml", "marc_reader.ignore_namespace" => true)
+      reader = Traject::MarcReader.new(file_without_namespace, settings)
+    
+      array = reader.to_a
+    
+      assert_equal 30, array.length
+    end
   end
 
 
