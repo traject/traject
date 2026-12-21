@@ -485,7 +485,8 @@ describe "Traject::SolrJsonHttpxWriter" do
 
       # GC is not guaranteed to get every one, just make sure it's getting most.
       50.times do
-        GC.start
+        # GC.start does nothing on jruby
+        Traject::Util.is_jruby? ? java.lang.System.gc : GC.start
         break if store_size.call <= original_size + 5
         sleep 0.02
       end
