@@ -91,7 +91,7 @@ require 'concurrent' # for atomic_fixnum
 # * solr_json_writer.httpx_client Set your own httpx session object. Can be used for testing,
 #   or to configure the client with your desired plugins or configuration. If you set your
 #   own, you are reponsible for setting timeouts, auth, etc. INCLUDING persistent connection
-#   plugin you surely want for performance. (The older Traject::SolrJsonHttpClientWriter's
+#   plugin you surely want for performance, and closing it when done. (The older Traject::SolrJsonHttpClientWriter's
 #   `solr_json_writer.http_client` setting, for an HTTPClient instance, is not used by this writer.)
 #
 #
@@ -144,6 +144,11 @@ class Traject::SolrJsonHttpxWriter
         client = client.plugin(:basic_auth).basic_auth(basic_auth_user, basic_auth_password)
       end
 
+      # httpx persistent sessions are never GC'd, and leak open sockets, unless closed. We do that
+      # in #close, with finalizer as a backup for writers never closed.
+      @created_http_client = true
+      ObjectSpace.define_finalizer(self, self.class.http_client_finalizer(client))
+
       client
     end
 
@@ -174,6 +179,21 @@ class Traject::SolrJsonHttpxWriter
     logger.info("   #{self.class.name} writing to '#{@solr_update_url}' #{"(with HTTP basic auth)" if basic_auth_user || basic_auth_password}in batches of #{@batch_size} with #{@thread_pool_size} bg threads")
   end
 
+
+  # A class method so the proc does not capture the writer, which would keep it from being GC'd.
+  #
+  # @return [Proc] to pass to ObjectSpace.define_finalizer, ruby calls it after the writer is GC'd
+  def self.http_client_finalizer(http_client) # :nodoc:
+    pid = Process.pid
+
+    proc do
+      # In a thread because httpx close locks a mutex, which ruby does not allow in a finalizer.
+      # A forked child must not close connections belonging to parent.
+      Thread.new { http_client.close } if Process.pid == pid
+    rescue ThreadError
+      # can't start threads when process is exiting, but then there's no need to clean up
+    end
+  end
 
   # Add a single context to the queue, ready to be sent to solr
   def put(context)
@@ -312,8 +332,9 @@ class Traject::SolrJsonHttpxWriter
   end
 
   # On close, we need to (a) raise any exceptions we might have, (b) send off
-  # the last (possibly empty) batch, and (c) commit if instructed to do so
-  # via the solr_writer.commit_on_close setting.
+  # the last (possibly empty) batch, (c) commit if instructed to do so
+  # via the solr_writer.commit_on_close setting, and (d) close HTTP connections, unless
+  # they belong to a client passed in with solr_json_writer.httpx_client.
   def close
     @thread_pool.raise_collected_exception!
 
@@ -336,13 +357,18 @@ class Traject::SolrJsonHttpxWriter
       logger.warn "#{self.class.name}: #{skipped_record_count} skipped records" if skipped_record_count > 0
     end
 
-    # check again now that we've waited, there could still be some
-    # that didn't show up before.
-    @thread_pool.raise_collected_exception!
+    begin
+      # check again now that we've waited, there could still be some
+      # that didn't show up before.
+      @thread_pool.raise_collected_exception!
 
-    # Commit if we're supposed to
-    if @commit_on_close
-      commit
+      # Commit if we're supposed to
+      if @commit_on_close
+        commit
+      end
+    ensure
+      # Only safe now that our threads are done using it
+      @http_client.close if @created_http_client
     end
   end
 
